@@ -1,0 +1,43 @@
+name: Build Java UI Bridge Android
+
+on:
+  push:
+    paths:
+      - "src/JavaUIBridge.cpp"
+      - ".github/workflows/build-android.yml"
+  workflow_dispatch:
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Compile ARM64 helper
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          mkdir -p build
+          "$TOOLCHAIN/aarch64-linux-android21-clang++" \
+            -std=c++17 -O2 -fPIC -shared -static-libstdc++ \
+            -Wl,-soname,libJavaUIBridge.so \
+            src/JavaUIBridge.cpp -llog -ldl \
+            -o build/libJavaUIBridge.so
+          "$TOOLCHAIN/llvm-readelf" -h build/libJavaUIBridge.so
+          "$TOOLCHAIN/llvm-readelf" -d build/libJavaUIBridge.so
+
+      - name: Upload ARM64 library
+        uses: actions/upload-artifact@v4
+        with:
+          name: JavaUIBridge-android-arm64
+          path: build/libJavaUIBridge.so
+          if-no-files-found: error
+          retention-days: 14
