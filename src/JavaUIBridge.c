@@ -252,14 +252,14 @@ static int activate_global_pack(const char* games_root) {
     int entry_len = snprintf(entry, sizeof(entry),
         "{\"pack_id\":\"%s\",\"version\":%s}", kPackUuid, kPackVersion);
     if (entry_len <= 0 || (size_t)entry_len >= sizeof(entry)) return 0;
-    const size_t insert_len = (size_t)entry_len + (empty ? 2 : 3);
+    char insertion[260];
+    int n = snprintf(insertion, sizeof(insertion), empty ? "\n  %s\n" : "\n  %s,", entry);
+    if (n <= 0 || (size_t)n >= sizeof(insertion)) return 0;
+    const size_t insert_len = (size_t)n;
     if ((size_t)len + insert_len + 1 >= sizeof(g_text)) return 0;
 
     const size_t tail_len = (size_t)(len - (ssize_t)(first - g_text + 1));
     memmove(first + 1 + insert_len, first + 1, tail_len + 1);
-    char insertion[260];
-    int n = snprintf(insertion, sizeof(insertion), empty ? "\n  %s\n" : "\n  %s,", entry);
-    if (n <= 0 || (size_t)n != insert_len) return 0;
     for (size_t i = 0; i < insert_len; ++i) first[1 + i] = insertion[i];
     return write_text_atomic(path, g_text, (size_t)len + insert_len);
 }
