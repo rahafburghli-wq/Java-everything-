@@ -23,10 +23,10 @@ jobs:
           NDK="$ANDROID_HOME/ndk/27.2.12479018"
           TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
           mkdir -p build
-          "$TOOLCHAIN/aarch64-linux-android21-clang++" \
-            -std=c++17 -O2 -fPIC -shared -static-libstdc++ \
+          "$TOOLCHAIN/aarch64-linux-android21-clang" \
+            -std=c11 -O2 -fPIC -shared \
             -Wl,-soname,libJavaUIBridge.so \
-            src/JavaUIBridge.cpp -llog -ldl \
+            src/JavaUIBridge.c -llog -ldl \
             -o build/libJavaUIBridge.so
           "$TOOLCHAIN/llvm-readelf" -h build/libJavaUIBridge.so
           "$TOOLCHAIN/llvm-readelf" -d build/libJavaUIBridge.so
