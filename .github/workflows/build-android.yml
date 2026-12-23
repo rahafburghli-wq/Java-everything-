@@ -2,9 +2,6 @@ name: Build Java UI Bridge Android
 
 on:
   push:
-    paths:
-      - "src/JavaUIBridge.cpp"
-      - ".github/workflows/build-android.yml"
   workflow_dispatch:
 
 jobs:
