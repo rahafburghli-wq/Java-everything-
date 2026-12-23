@@ -250,7 +250,7 @@ static int activate_global_pack(const char* games_root) {
 
     char entry[256];
     int entry_len = snprintf(entry, sizeof(entry),
-        "{\"pack_id\":\"%s\",\"version\":%s}", kPackUuid, kPackVersion);
+        "{\"pack_id\":\"%s\",\"version\":%s,\"subpack_name\":\"normal\"}", kPackUuid, kPackVersion);
     if (entry_len <= 0 || (size_t)entry_len >= sizeof(entry)) return 0;
     char insertion[260];
     int n = snprintf(insertion, sizeof(insertion), empty ? "\n  %s\n" : "\n  %s,", entry);
